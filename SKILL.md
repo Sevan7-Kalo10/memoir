@@ -112,6 +112,22 @@ memory files organized by domain, each with a one-line description. When
 conversation touches a topic, grep for relevant files, read them, and let
 what you find inform your response.
 
+### Mid-session capture
+
+Memory written only at close is memory that dies with a session that never
+closes. When something durable surfaces mid-conversation — a decision, an
+open question, a promise — put it in the pending list immediately:
+
+```
+python scripts/memoir_pending.py add "ask about the VPS"        # comes back in 3 days
+python scripts/memoir_pending.py add "reply to X" --due 2026-12-20
+```
+
+The list prints at startup once an item is due, so unresolved things come
+back on their own instead of waiting to be remembered. At close, fold the
+list into the hot and cold layers and clear what you handled with
+`memoir_pending.py done N`.
+
 ## Session-Close Workflow
 
 When the session is ending (`/memoir:digest` or natural conclusion),
@@ -232,6 +248,7 @@ workflow, ask a question, or any concrete behavior. Unlike v0.1.x triggers
 | `memoir_maintain.py` | proposal list: lifecycle transitions, archive candidates, merge candidates, orphans. `--apply` writes transitions only — never archives | maintain, digest step 3 |
 | `memoir_index.py` | rebuilds the cold-layer index in MEMORY.md from frontmatter. Dry-run by default, `--write` commits | after adding, moving, or renaming memory files |
 | `memoir_recall.py` | rarity-weighted recall of old memories from a prompt (reads the UserPromptSubmit JSON on stdin) | opt-in; set `MEMOIR_FREQ` to a word-frequency list to suppress common words |
+| `memoir_pending.py` | dated follow-up list in `.pending.txt`: `add` records an item (default +3 days, `--due`, `--nodue`), `list` prints what is due, `done N` clears it | mid-session, and the SessionStart hook (wired) |
 
 After a full maintenance pass, write today's date into
 `$MEMOIR_STORE/.memoir-state.json` as `{"lastMaintained": "YYYY-MM-DD"}` —
